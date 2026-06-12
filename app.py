@@ -1,75 +1,134 @@
 import streamlit as st
 import random
 
-# Sayfa ayarları ve Başlık
-st.set_page_config(page_title="YAC AI", page_icon="🤖")
-st.title("🤖 YAC AI'a Hoş Geldin!")
-st.write("Lütfen yapmak istediğin işlemi seç kanka:")
+import streamlit as st
+import time
 
-# Seçenekler menüsü
-secenekler = {
-    "Seçim Yapın...": None,
-    "1 - Hotwheels Paket Açılımı 🏎️": 1,
-    "2 - Futbolcu Kutu Açılımı ⚽": 2,
-    "3 - Resim Çizecek 🎨": 3,
-    "4 - Espri Yapacak 😂": 4,
-    "5 - Kahvaltı Tavsiyesi 🍳": 5,
-    "6 - Öğle Yemeği Tavsiyesi 🍔": 6,
-    "7 - Akşam Yemeği Tavsiyesi 🥩": 7,
-    "8 - İzlenecek Filmler 🎬": 8,
-    "9 - En Değerli 10 Futbolcu 💎": 9,
-    "0 - Yeni Konuşma 🔄": 0
-}
+# Sayfa ayarlarını yapalım
+st.set_page_config(page_title="YAC Tycoon", page_icon="💰", layout="centered")
 
-secim = st.selectbox("Bir numara seç veya tıkla:", list(secenekler.keys()))
+# Oyun verilerini hafızada (session_state) tutalım ki sayfa yenilenince sıfırlanmasın
+if "para" not in st.session_state:
+    st.session_state.para = 0
+if "tiklama_gucu" not in st.session_state:
+    st.session_state.tiklama_gucu = 1
+if "evler" not in st.session_state:
+    st.session_state.evler = []
+if "is_seviyesi" not in st.session_state:
+    st.session_state.is_seviyesi = "İşsiz"
 
-# Mantık ve Cevaplar Bölümü
-if secenekler[secim] is not None:
-    islem = secenekler[secim]
+# Üst Başlık ve Durum Çubuğu
+st.title("💰 YAC Tycoon: Hayat Okulu")
+st.subheader("Sıfırdan Milyonerliğe Uzanan Hikayen!")
+st.write("---")
+
+# Oyuncunun anlık durumunu gösteren paneller
+col1, col2, col3 = st.columns(3)
+with col1:
+    st.metric(label="Hesaptaki Para", value=f"{st.session_state.para} ₺")
+with col2:
+    st.metric(label="Mevcut İşin", value=st.session_state.is_seviyesi)
+with col3:
+    st.metric(label="Tık Başı Kazanç", value=f"{st.session_state.tiklama_gucu} ₺")
+
+st.write("---")
+
+# OYUN ALANI (Sekmelere bölelim ki düzenli olsun)
+sekme_calis, sekme_emlak, sekme_gelistir = st.tabs(["💼 Çalış & Para Kazan", "🏠 Emlak Pazarı (Ev Yap)", "⚡ Kendini Geliştir"])
+
+# 1. SEKME: ÇALIŞMA ALANI
+with sekme_calis:
+    st.write("### Para Kazanmak İçin Butona Çök!")
     
-    if islem == 1:
-        arabalar = ["Nissan Skyline GT-R", "Toyota Supra", "Porsche 911 GT3", "Audi RS6 Avant", "Ferrari F40"]
-        st.success(f"📦 Paketi açtın ve içinden muhteşem bir **{random.choice(arabalar)}** çıktı!")
-        
-    elif islem == 2:
-        oyuncular = ["Erling Haaland(imazlı)", "Kylian Mbappé(imzalı+forma parçası)", "Vinicius Jr.(1/10)", "Jude Bellingham(İmazlı)", "Lamine Yamal(2 imza+kullanılmış forma parçası)", "Arda Güler (İmzalı)", "Dembélé(İmzalı)"]
-        st.success(f"🏃‍♂️ Paketi yırttın! Karşınızda: **{random.choice(oyuncular)}**!! 🔥")
-        
-        
-    elif islem == 3:
-        st.info("🎨 YAC AI senin için bir şaheser çiziyor...")
-        st.code("""
-         /\_/\  
-        ( o.o ) 
-         > ^ <  Umarım bu kediyi beğenirsin!
-        """)
-        
-    elif islem == 4:
-        espriler = [
-            "Geçen gün bir taksi çevirdim, hala dönüyor... 🚕",
-            "Yedi bitirdi beni... Kim? İngilizce'deki 7 (Seven) 😂",
-            "En çok kurbağa nerede yaşar? Kurbağaçistan'da değil, gölde! 🐸"
-        ]
-        st.warning(random.choice(espriler))
-        
-    elif islem == 5:
-        st.write("🍳 **Kahvaltı Menün:** Pankek, çilek reçeli, taze sıkılmış portakal suyu ve kaşarlı omlet!")
-        
-    elif islem == 6:
-        st.write("🍔 **Öğle Yemeği Menün:** Soslu tavuk dürüm, çıtır patates kızartması ve buz gibi bir ayran!")
-        
-    elif islem == 7:
-        st.write("🥩 **Akşam Yemeği Menün:** Fırında soslu köfte patates, yanına tereyağlı pirinç pilavı ve cacık!")
-        
-    elif islem == 8:
-        filmler = ["Inception", "Interstellar", "The Dark Knight", "Spider-Man: Into the Spider-Verse", "Whiplash"]
-        st.write(f"🎬 Bu akşamki film önerim: **{random.choice(filmler)}**")
-        
-    elif islem == 9:
-        st.write("### 💎 En Değerli 10 Futbolcu")
-        futbolcular = ["1. Lamine Yamal", "1. Erling Haaland", "2. Kylian Mbappé", "3. Pedri", "3. Olise", "4. J. Neves", "4. Vitinho", "4. Khvaratskhelia", "4. Vini JR.", "5. Bellingham"]
-        for f in futbolcular:
-            st.write(f)
-            
-    elif islem == 0:
-        st.rerun()
+    # Büyük para kazanma butonu
+    if st.button("🔴 TIKLA VE PARA KAZAN", use_container_width=True):
+        st.session_state.para += st.session_state.tiklama_gucu
+        st.rerun() # Sayfayı yenileyip parayı günceller
+
+    st.write("")
+    st.write("### Pasif Gelir (Mesaiye Kal)")
+    if st.session_state.is_seviyesi == "İşsiz":
+        st.info("Henüz bir işin yok. Geliştirme sekmesinden işe girerek pasif gelir kazanabilirsin!")
+    else:
+        if st.button("⏳ 3 Saniye Mesaiye Kal (Büyük Para)"):
+            with st.spinner("Çalışıyorsun..."):
+                time.sleep(3)
+            if st.session_state.is_seviyesi == "Çırak":
+                st.session_state.para += 50
+            elif st.session_state.is_seviyesi == "Usta":
+                st.session_state.para += 250
+            elif st.session_state.is_seviyesi == "CEO":
+                st.session_state.para += 1000
+            st.success("Maaşını aldın!")
+            st.rerun()
+
+# 2. SEKME: EMLAK PAZARI (EV YAPMA)
+with sekme_emlak:
+    st.write("### Kazandığın Paralarla İmparatorluğunu Kur!")
+    
+    # Ev türleri, fiyatları ve emojileri
+    emlaklar = {
+        "Konteyner Ev": {"fiyat": 100, "emoji": "📦"},
+        "Köy Evi": {"fiyat": 500, "emoji": "🏡"},
+        "Modern Villa": {"fiyat": 2500, "emoji": "🏰"},
+        "YAC Gökdeleni": {"fiyat": 10000, "emoji": "🏙️"}
+    }
+    
+    for ev_adi, bilgi in emlaklar.items():
+        col_ev, col_buton = st.columns([2, 1])
+        with col_ev:
+            st.write(f"{bilgi['emoji']} **{ev_adi}** - Fiyat: {bilgi['fiyat']} ₺")
+        with col_buton:
+            if st.button(f"İnşa Et", key=ev_adi):
+                if st.session_state.para >= bilgi['fiyat']:
+                    st.session_state.para -= bilgi['fiyat']
+                    st.session_state.evler.append(f"{bilgi['emoji']} {ev_adi}")
+                    st.success(f"{ev_adi} başarıyla yapıldı!")
+                    st.rerun()
+                else:
+                    st.error("Yetersiz bakiye kanka!")
+
+    # Yapılan Evleri Listeleme
+    st.write("---")
+    st.write("### 🏗️ Senin Mülklerin")
+    if not st.session_state.evler:
+        st.write("Henüz dikili bir ağacın bile yok... Hadi çalışıp ev yap!")
+    else:
+        st.write(", ".join(st.session_state.evler))
+
+# 3. SEKME: KENDİNİ GELİŞTİR (UPGRADE)
+with sekme_gelistir:
+    st.write("### Tıklama Gücünü Artır")
+    fiyat_upgrade = st.session_state.tiklama_gucu * 20
+    if st.button(f"⚡ Fareyi Geliştir (+1 Tık Gücü) - {fiyat_upgrade} ₺"):
+        if st.session_state.para >= fiyat_upgrade:
+            st.session_state.para -= fiyat_upgrade
+            st.session_state.tiklama_gucu += 1
+            st.success("Tıklama gücün arttı!")
+            st.rerun()
+        else:
+            st.error("Para yetersiz!")
+
+    st.write("---")
+    st.write("### Kariyer Basamaklarını Tırman")
+    
+    if st.session_state.is_seviyesi == "İşsiz":
+        if st.button("💼 Çırak Olarak İşe Gir (Maliyeti: 50 ₺)"):
+            if st.session_state.para >= 50:
+                st.session_state.para -= 50
+                st.session_state.is_seviyesi = "Çırak"
+                st.rerun()
+                
+    elif st.session_state.is_seviyesi == "Çırak":
+        if st.button("🛠️ Usta Seviyesine Yüksel (Maliyeti: 300 ₺)"):
+            if st.session_state.para >= 300:
+                st.session_state.para -= 300
+                st.session_state.is_seviyesi = "Usta"
+                st.rerun()
+                
+    elif st.session_state.is_seviyesi == "Usta":
+        if st.button("👑 Şirket CEO'su Ol (Maliyeti: 1500 ₺)"):
+            if st.session_state.para >= 1500:
+                st.session_state.para -= 1500
+                st.session_state.is_seviyesi = "CEO"
+                st.rerun()
